@@ -1,0 +1,5 @@
+binutils 2.45 and GCC 14.3.0 (C only) for mn10300-elf, built on Ubuntu 22.04 for x86_64 Linux.
+
+Unpack it anywhere and put `mn10300-elf/bin` on PATH.
+
+The other archives are the source it was built from, unchanged from gnu.org.

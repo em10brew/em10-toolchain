@@ -1,0 +1,42 @@
+name: build
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+    paths-ignore: [README, action.yml]
+  pull_request:
+
+permissions:
+  contents: write
+
+jobs:
+  toolchain:
+    # the oldest runner, so the result runs on older systems too
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update && sudo apt-get install -y bison flex texinfo
+      - run: ./build.sh "$PWD/out/mn10300-elf" > build.log 2>&1 || { tail -80 build.log; exit 1; }
+      - name: Try it
+        run: |
+          echo 'int f(int a) { return a * 3; }' > t.c
+          out/mn10300-elf/bin/mn10300-elf-gcc -O2 -mno-am33 -c t.c
+          out/mn10300-elf/bin/mn10300-elf-objdump -d t.o
+      - name: Pack
+        run: |
+          mkdir dist
+          tar cJf dist/mn10300-elf-linux-x86_64.tar.xz -C out mn10300-elf
+          (cd dist && sha256sum mn10300-elf-linux-x86_64.tar.xz > mn10300-elf-linux-x86_64.tar.xz.sha256)
+          cp src/* dist/
+          ls -l dist
+      - uses: actions/upload-artifact@v4
+        with:
+          name: mn10300-elf-linux-x86_64
+          path: dist/mn10300-elf-linux-x86_64.*
+      - name: Release
+        if: startsWith(github.ref, 'refs/tags/')
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" --title "$GITHUB_REF_NAME" --notes-file RELEASE dist/*

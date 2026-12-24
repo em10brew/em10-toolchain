@@ -1,0 +1,15 @@
+name: mn10300-elf toolchain
+description: Put the mn10300-elf binutils and GCC from the v1 release on PATH
+
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      run: |
+        cd "$RUNNER_TEMP"
+        base=https://github.com/em10brew/em10-toolchain/releases/download/v1
+        curl -fsSL --retry 5 -O "$base/mn10300-elf-linux-x86_64.tar.xz"
+        curl -fsSL --retry 5 -O "$base/mn10300-elf-linux-x86_64.tar.xz.sha256"
+        sha256sum -c mn10300-elf-linux-x86_64.tar.xz.sha256
+        tar xf mn10300-elf-linux-x86_64.tar.xz
+        echo "$RUNNER_TEMP/mn10300-elf/bin" >> "$GITHUB_PATH"

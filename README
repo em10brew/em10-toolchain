@@ -1,0 +1,36 @@
+em10-toolchain
+==============
+
+The C compiler for the E-M10's processor: binutils 2.45 and GCC 14.3.0 for
+mn10300-elf, unpatched. em10-loader, em10-plugins and the open kernel in em10-fw
+are built with it.
+
+    https://em10.adabit.org
+
+Use it
+------
+
+The v1 release has a build for x86_64 Linux. Unpack it anywhere and put its bin
+folder on PATH:
+
+    curl -LO https://github.com/em10brew/em10-toolchain/releases/download/v1/mn10300-elf-linux-x86_64.tar.xz
+    tar xf mn10300-elf-linux-x86_64.tar.xz
+    export PATH=$PWD/mn10300-elf/bin:$PATH
+
+Always compile with -mno-am33. The camera's MN103S core has no AM33 registers or
+instructions, and GCC uses them unless told not to.
+
+In a GitHub Actions workflow:
+
+    - uses: em10brew/em10-toolchain@v1
+
+Build it
+--------
+
+    ./build.sh /path/to/install
+
+It downloads the source from gnu.org and checks it against SHA256SUMS. The
+release has the same source archives next to the binaries.
+
+The scripts are GPL-3.0. GCC, binutils, GMP, MPFR and MPC are under their own
+licenses, which are in their archives.
