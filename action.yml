@@ -1,5 +1,9 @@
 name: mn10300-elf toolchain
-description: Put the mn10300-elf binutils and GCC from the v1 release on PATH
+description: Binutils and GCC for the Panasonic MN10300 and MN103S, on PATH
+author: cmdada
+branding:
+  icon: camera
+  color: purple
 
 runs:
   using: composite
